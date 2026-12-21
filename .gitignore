@@ -1,0 +1,12 @@
+node_modules/
+local.settings*.json
+!local.settings.example.json
+.env*
+*.local.bicepparam
+*.zip
+publish/
+.azurite/
+__azurite*
+__blobstorage__/
+__queuestorage__/
+.vs/
