@@ -164,7 +164,7 @@ Issues and pull requests are welcome. Fork the repository, create a focused bran
 
 ## Security
 
-Report vulnerabilities privately to [security@summerdawn.ai](mailto:security@summerdawn.ai). Include the affected commit and steps to reproduce with synthetic data. Keep real authorization codes, tokens and client secrets out of reports.
+[Report vulnerabilities privately on GitHub](https://github.com/summerdawn-ai/linkedin-oauth-bridge/security/advisories/new). Include the affected commit and steps to reproduce with synthetic data. Keep real authorization codes, tokens and client secrets out of reports.
 
 ## License
 
