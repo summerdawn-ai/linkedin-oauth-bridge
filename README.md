@@ -3,7 +3,7 @@
 A small Azure Function that exchanges a LinkedIn authorization code for an access token on behalf of a self-hosted application.
 
 [![Build and deploy](https://github.com/summerdawn-ai/linkedin-oauth-bridge/actions/workflows/deploy-evelyn.yml/badge.svg?branch=main)](https://github.com/summerdawn-ai/linkedin-oauth-bridge/actions/workflows/deploy-evelyn.yml)
-[Deployment history](https://github.com/summerdawn-ai/linkedin-oauth-bridge/deployments) · [Reported version](https://func-summerdawn-evelyn-linkedin-bridge.azurewebsites.net/linkedin/version)
+[Deployment history](https://github.com/summerdawn-ai/linkedin-oauth-bridge/deployments) · [Reported version](https://auth.summerdawn.ai/linkedin/version)
 
 ## Overview
 
@@ -19,7 +19,7 @@ LinkedIn requires the application's client secret for its standard [authorizatio
 
 ### Inspect the service
 
-1. Open the [reported version](https://func-summerdawn-evelyn-linkedin-bridge.azurewebsites.net/linkedin/version) and follow its source link.
+1. Open the [reported version](https://auth.summerdawn.ai/linkedin/version) and follow its source link.
 2. Match the commit to the latest successful [production deployment](https://github.com/summerdawn-ai/linkedin-oauth-bridge/deployments).
 3. Review [the complete handler](src/index.js), [hosting configuration](infra/main.bicep) and [deployment workflow](.github/workflows/deploy-evelyn.yml).
 
@@ -97,7 +97,7 @@ Immediately send the decoded code from the Client backend to the operator's brid
 
 ```http
 POST /linkedin/oauth/token HTTP/1.1
-Host: func-summerdawn-evelyn-linkedin-bridge.azurewebsites.net
+Host: auth.summerdawn.ai
 Content-Type: application/x-www-form-urlencoded
 
 grant_type=authorization_code&code=AUTHORIZATION_CODE

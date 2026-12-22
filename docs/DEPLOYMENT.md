@@ -1,6 +1,6 @@
 # Production deployment
 
-The Evelyn deployment uses the Function App’s Azure hostname. A custom domain is optional. The deployment stack tracks the bridge resources separately from the other applications in the Evelyn resource group.
+The Evelyn deployment serves `auth.summerdawn.ai` directly from the Function App. The deployment stack tracks the bridge resources separately from the other applications in the Evelyn resource group.
 
 ## 1. Prepare GitHub
 
@@ -46,7 +46,7 @@ Bicep creates a Linux Flex Consumption plan, a Node.js 24 Function App, dedicate
 
 The stack leaves resources in place when they leave its management (`detachAll`). This is a bootstrap template. Reapplying it may replace app settings. Review the Azure change preview and preserve any manually configured settings before a subsequent infrastructure deployment. The GitHub workflow deploys only the code.
 
-## 3. Bind the domain (optional)
+## 3. Bind the domain
 
 1. In the new Function App, open **Settings → Custom domains → Add custom domain**. Enter `auth.summerdawn.ai`. Choose **App Service Managed Certificate** and **SNI SSL**.
 2. Check existing DNS records before editing the zone. Set the `auth` CNAME to the exact hostname from `$out.hostname.value` and `asuid.auth` TXT to the verification ID shown by Azure. Follow the values in the portal if it requests additional validation.
@@ -59,10 +59,11 @@ See [Azure's site-scoped certificate instructions](https://learn.microsoft.com/e
 In the same PowerShell session, save the five public identifiers as **repository variables**. The job checks the app name before it enters the production environment. Allow time for Azure role assignments to propagate.
 
 ```powershell
+$publicHost = 'auth.summerdawn.ai'
 gh variable set AZURE_CLIENT_ID --repo $repo --body $out.clientId.value
 gh variable set AZURE_TENANT_ID --repo $repo --body $out.tenantId.value
 gh variable set AZURE_SUBSCRIPTION_ID --repo $repo --body $out.subscriptionId.value
-gh variable set AZURE_FUNCTIONAPP_HOSTNAME --repo $repo --body $out.hostname.value
+gh variable set AZURE_FUNCTIONAPP_HOSTNAME --repo $repo --body $publicHost
 gh variable set AZURE_FUNCTIONAPP_NAME --repo $repo --body $out.appNameForDeployment.value
 gh workflow run deploy-evelyn.yml --ref main --repo $repo
 ```
@@ -70,7 +71,7 @@ gh workflow run deploy-evelyn.yml --ref main --repo $repo
 Open [Actions](https://github.com/summerdawn-ai/linkedin-oauth-bridge/actions/workflows/deploy-evelyn.yml). The workflow installs locked dependencies with lifecycle scripts disabled and packages only the runtime files. It publishes using OIDC, then checks the live commit. Confirm independently after the run succeeds.
 
 ```powershell
-$version = Invoke-RestMethod "https://$($out.hostname.value)/linkedin/version"
+$version = Invoke-RestMethod "https://$publicHost/linkedin/version"
 $version
 if ($version.commit -ne (git rev-parse HEAD)) { throw 'Unexpected public revision' }
 ```
@@ -78,7 +79,7 @@ if ($version.commit -ne (git rev-parse HEAD)) { throw 'Unexpected public revisio
 The exchange remains disabled until configured. Test with a synthetic request before adding credentials. Expect HTTP 503.
 
 ```powershell
-$r = Invoke-WebRequest "https://$($out.hostname.value)/linkedin/oauth/token" -Method Post -Body @{grant_type='authorization_code'; code='fixture-only'} -SkipHttpErrorCheck
+$r = Invoke-WebRequest "https://$publicHost/linkedin/oauth/token" -Method Post -Body @{grant_type='authorization_code'; code='fixture-only'} -SkipHttpErrorCheck
 if ($r.StatusCode -ne 503) { throw 'Check the deployment and app settings' }
 ```
 
