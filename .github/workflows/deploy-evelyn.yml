@@ -1,4 +1,4 @@
-name: Build and deploy
+name: Build and deploy Evelyn bridge
 on:
   pull_request:
     branches: [main]
@@ -30,7 +30,7 @@ jobs:
     concurrency: production
     environment:
       name: production
-      url: https://auth.summerdawn.ai/linkedin/version
+      url: https://${{ vars.AZURE_FUNCTIONAPP_HOSTNAME }}/linkedin/version
     permissions:
       contents: read
       id-token: write
@@ -61,9 +61,11 @@ jobs:
           package: function.zip
           remote-build: false
       - name: Check the public deployment
+        env:
+          HOSTNAME_TO_VERIFY: ${{ vars.AZURE_FUNCTIONAPP_HOSTNAME }}
         run: |
           for attempt in {1..18}; do
-            if curl -fsS --max-time 10 https://auth.summerdawn.ai/linkedin/version |
+            if curl -fsS --max-time 10 "https://$HOSTNAME_TO_VERIFY/linkedin/version" |
               jq -e --arg sha "$GITHUB_SHA" '.commit == $sha' >/dev/null; then
               exit 0
             fi

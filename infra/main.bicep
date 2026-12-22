@@ -1,12 +1,13 @@
 targetScope = 'resourceGroup'
 
 param location string = resourceGroup().location
-param appName string = 'func-summerdawn-linkedin-${uniqueString(resourceGroup().id)}'
+param baseName string = 'summerdawn-linkedin-${uniqueString(resourceGroup().id)}'
+param storageName string = 'stlinkedin${uniqueString(resourceGroup().id)}'
 @description('Exact GitHub OIDC subject for the production environment. Include immutable IDs on new repositories.')
 param githubSubject string
 
 resource storage 'Microsoft.Storage/storageAccounts@2023-05-01' = {
-  name: 'stlinkedin${uniqueString(resourceGroup().id)}'
+  name: storageName
   location: location
   kind: 'StorageV2'
   sku: { name: 'Standard_LRS' }
@@ -30,7 +31,7 @@ resource packages 'Microsoft.Storage/storageAccounts/blobServices/containers@202
 }
 
 resource plan 'Microsoft.Web/serverfarms@2024-11-01' = {
-  name: 'asp-${appName}'
+  name: 'asp-${baseName}'
   location: location
   kind: 'functionapp'
   sku: {
@@ -42,7 +43,7 @@ resource plan 'Microsoft.Web/serverfarms@2024-11-01' = {
 
 // Bootstrap only. Configure the LinkedIn settings in Azure after provisioning.
 resource app 'Microsoft.Web/sites@2024-11-01' = {
-  name: appName
+  name: 'func-${baseName}'
   location: location
   kind: 'functionapp,linux'
   identity: { type: 'SystemAssigned' }
@@ -90,7 +91,7 @@ resource hostAccess 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
 }
 
 resource deployer 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
-  name: 'id-${appName}-deploy'
+  name: 'id-${baseName}-deploy'
   location: location
 }
 
